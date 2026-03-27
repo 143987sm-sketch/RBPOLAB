@@ -1,0 +1,389 @@
+{
+  "info": {
+    "name": "RBPOLAB Task4 Security Fixed",
+    "_postman_id": "1f0af451-4dfa-456f-b8e4-c6aa90157f4d",
+    "description": "Task 4 security flow with fixed registration request (No Auth on /auth/register).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1) Get CSRF token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenCookie = pm.cookies.get('XSRF-TOKEN');",
+              "if (tokenCookie) {",
+              "  pm.collectionVariables.set('csrfToken', tokenCookie);",
+              "}",
+              "pm.test('CSRF token set', function () {",
+              "  pm.expect(pm.collectionVariables.get('csrfToken')).to.be.ok;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/csrf"
+      }
+    },
+    {
+      "name": "2) Register user (NO AUTH)",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "3) Me (Basic Auth)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "4) Protected GET /api/users (Basic Auth)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "5) Protected POST /api/ingredients (Basic Auth + CSRF)",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Task4 Ingredient\"\n}"
+        },
+        "url": "{{baseUrl}}/api/ingredients"
+      }
+    },
+    {
+      "name": "Users (secured CRUD)",
+      "item": [
+        {
+          "name": "Get Users",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {"key": "username", "value": "{{username}}", "type": "string"},
+                {"key": "password", "value": "{{password}}", "type": "string"}
+              ]
+            },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Get User By Id",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {"key": "username", "value": "{{username}}", "type": "string"},
+                {"key": "password", "value": "{{password}}", "type": "string"}
+              ]
+            },
+            "url": "{{baseUrl}}/api/users/1"
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {"key": "username", "value": "{{username}}", "type": "string"},
+                {"key": "password", "value": "{{password}}", "type": "string"}
+              ]
+            },
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-XSRF-TOKEN", "value": "{{csrfToken}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}_updated\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingredients (secured CRUD)",
+      "item": [
+        {
+          "name": "Create Ingredient",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {"key": "username", "value": "{{username}}", "type": "string"},
+                {"key": "password", "value": "{{password}}", "type": "string"}
+              ]
+            },
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-XSRF-TOKEN", "value": "{{csrfToken}}"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Tomato\"\n}"},
+            "url": "{{baseUrl}}/api/ingredients"
+          }
+        },
+        {
+          "name": "Get Ingredients",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {"key": "username", "value": "{{username}}", "type": "string"},
+                {"key": "password", "value": "{{password}}", "type": "string"}
+              ]
+            },
+            "url": "{{baseUrl}}/api/ingredients"
+          }
+        },
+        {
+          "name": "Update Ingredient",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {"key": "username", "value": "{{username}}", "type": "string"},
+                {"key": "password", "value": "{{password}}", "type": "string"}
+              ]
+            },
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-XSRF-TOKEN", "value": "{{csrfToken}}"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Tomato Updated\"\n}"},
+            "url": "{{baseUrl}}/api/ingredients/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recipes (secured CRUD + business)",
+      "item": [
+        {
+          "name": "Create Recipe",
+          "request": {
+            "method": "POST",
+            "auth": {"type": "basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"X-XSRF-TOKEN","value":"{{csrfToken}}"}],
+            "body": {"mode":"raw","raw":"{\n  \"title\": \"Salad\",\n  \"description\": \"Simple salad\",\n  \"authorId\": 1,\n  \"ingredientIds\": [1]\n}"},
+            "url": "{{baseUrl}}/api/recipes"
+          }
+        },
+        {
+          "name": "Get Recipes",
+          "request": {
+            "method": "GET",
+            "auth": {"type": "basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "url": "{{baseUrl}}/api/recipes"
+          }
+        },
+        {
+          "name": "Publish Recipe (business)",
+          "request": {
+            "method": "POST",
+            "auth": {"type": "basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"X-XSRF-TOKEN","value":"{{csrfToken}}"}],
+            "body": {"mode":"raw","raw":"{\n  \"title\": \"Pasta\",\n  \"description\": \"Quick pasta\",\n  \"authorId\": 1,\n  \"ingredientNames\": [\"Tomato\", \"Salt\"]\n}"},
+            "url": "{{baseUrl}}/api/recipes/publish"
+          }
+        },
+        {
+          "name": "Recipe Details (business)",
+          "request": {
+            "method": "GET",
+            "auth": {"type": "basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "url": "{{baseUrl}}/api/recipes/1/details"
+          }
+        },
+        {
+          "name": "Top Recipes (business)",
+          "request": {
+            "method": "GET",
+            "auth": {"type": "basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "url": "{{baseUrl}}/api/recipes/top?limit=5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ratings (secured CRUD + business)",
+      "item": [
+        {
+          "name": "Create Rating",
+          "request": {
+            "method": "POST",
+            "auth": {"type":"basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"X-XSRF-TOKEN","value":"{{csrfToken}}"}],
+            "body": {"mode":"raw","raw":"{\n  \"value\": 5,\n  \"recipeId\": 1,\n  \"userId\": 1\n}"},
+            "url": "{{baseUrl}}/api/ratings"
+          }
+        },
+        {
+          "name": "Get Ratings",
+          "request": {
+            "method": "GET",
+            "auth": {"type":"basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "url": "{{baseUrl}}/api/ratings"
+          }
+        },
+        {
+          "name": "Update Rating",
+          "request": {
+            "method": "PUT",
+            "auth": {"type":"basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"X-XSRF-TOKEN","value":"{{csrfToken}}"}],
+            "body": {"mode":"raw","raw":"{\n  \"value\": 4,\n  \"recipeId\": 1,\n  \"userId\": 1\n}"},
+            "url": "{{baseUrl}}/api/ratings/1"
+          }
+        },
+        {
+          "name": "Set Rating (business)",
+          "request": {
+            "method": "POST",
+            "auth": {"type":"basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"X-XSRF-TOKEN","value":"{{csrfToken}}"}],
+            "body": {"mode":"raw","raw":"{\n  \"value\": 5,\n  \"recipeId\": 1,\n  \"userId\": 1\n}"},
+            "url": "{{baseUrl}}/api/ratings/set"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments (secured CRUD)",
+      "item": [
+        {
+          "name": "Create Comment",
+          "request": {
+            "method": "POST",
+            "auth": {"type":"basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"X-XSRF-TOKEN","value":"{{csrfToken}}"}],
+            "body": {"mode":"raw","raw":"{\n  \"text\": \"Very tasty\",\n  \"recipeId\": 1,\n  \"userId\": 1\n}"},
+            "url": "{{baseUrl}}/api/comments"
+          }
+        },
+        {
+          "name": "Get Comments",
+          "request": {
+            "method": "GET",
+            "auth": {"type":"basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "url": "{{baseUrl}}/api/comments"
+          }
+        },
+        {
+          "name": "Update Comment",
+          "request": {
+            "method": "PUT",
+            "auth": {"type":"basic","basic":[{"key":"username","value":"{{username}}","type":"string"},{"key":"password","value":"{{password}}","type":"string"}]},
+            "header": [{"key":"Content-Type","value":"application/json"},{"key":"X-XSRF-TOKEN","value":"{{csrfToken}}"}],
+            "body": {"mode":"raw","raw":"{\n  \"text\": \"Very tasty (updated)\",\n  \"recipeId\": 1,\n  \"userId\": 1\n}"},
+            "url": "{{baseUrl}}/api/comments/1"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": "user1"
+    },
+    {
+      "key": "password",
+      "value": "Passw0rd!"
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    }
+  ]
+}

@@ -24,6 +24,18 @@
 - `GET /api/recipes/top?limit=N` — топ рецептов по рейтингу.
 - `POST /api/ratings/set` — установить оценку рецепту (create или update) для пары (recipe, user).
 
+## Безопасность (Задание 4)
+- Включен **Basic Auth** (логин/пароль) и **CSRF** (токен в cookie `XSRF-TOKEN` + заголовок `X-XSRF-TOKEN`).
+- Регистрация:
+  - `POST /auth/register` (пароль минимум 8 символов, обязателен 1+ цифра и 1+ спецсимвол)
+- Получение CSRF-токена (для Postman):
+  - `GET /auth/csrf`
+- Проверка авторизации:
+  - `GET /auth/me`
+- Доступы по ролям:
+  - `DELETE /api/**` — только `ADMIN`
+  - остальные `/api/**` — `USER` или `ADMIN`
+
 ## Postman
 Коллекция запросов:
 - `postman/RBPOLAB.postman_collection.json`
